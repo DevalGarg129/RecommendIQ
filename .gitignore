@@ -1,0 +1,24 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# ML models
+models/
+
+# Database files
+database/
+
+# Virtual environment
+venv/
+
+# VS Code
+.vscode/
+
+# Linux hidden files
+.DS_Store
+
+# Logs
+*.log
