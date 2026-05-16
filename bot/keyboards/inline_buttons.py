@@ -11,7 +11,7 @@ def get_inline_buttons() -> InlineKeyboardMarkup:
     """
     keyboard = [
         [InlineKeyboardButton("✅ Yes", callback_data="yes"), 
-         InlineKeyboardButton(❌ No", callback_data="no")],
+         InlineKeyboardButton("❌ No", callback_data="no")],
     ]
     
     return InlineKeyboardMarkup(keyboard)
@@ -25,7 +25,7 @@ def get_confirmation_buttons() -> InlineKeyboardMarkup:
     """
     keyboard = [
         [InlineKeyboardButton("✅ Confirm", callback_data="confirm"), 
-         InlineKeyboardButton(❌ Cancel", callback_data="cancel")],
+         InlineKeyboardButton("❌ Cancel", callback_data="cancel")],
     ]
     
     return InlineKeyboardMarkup(keyboard)

@@ -1,6 +1,7 @@
 """RecommendIQ Application Entry Point."""
 
 import os
+
 from telegram import Update
 from telegram.ext import (
     Application,
@@ -11,6 +12,7 @@ from telegram.ext import (
 )
 from telegram.request import HTTPXRequest
 from dotenv import load_dotenv
+
 from utils.logger import logger
 from config import settings
 
@@ -20,6 +22,7 @@ from bot.handlers import (
     quiz,
     recommend,
     profile,
+    recommend_reply,
     report,
     roadmap,
     streak,
@@ -42,10 +45,14 @@ async def handle_message(
         user_id = update.effective_user.id
         message_text = update.message.text
 
-        logger.info(f"Message from user {user_id}: {message_text[:50]}")
+        logger.info(
+            f"Message from user {user_id}: "
+            f"{message_text[:50]}"
+        )
 
         await update.message.reply_text(
-            f"You said: {message_text}\n\nType /help for available commands."
+            f"You said: {message_text}\n\n"
+            f"Type /help for available commands."
         )
 
     except Exception as e:
@@ -63,22 +70,24 @@ def main() -> None:
         # Validate token
         if not BOT_TOKEN:
             logger.error("BOT_TOKEN not found")
+
             raise ValueError(
-                "BOT_TOKEN is required. Set it in .env file."
+                "BOT_TOKEN is required. "
+                "Set it in .env file."
             )
 
-        # Create application
         logger.info("Initializing RecommendIQ bot...")
 
-        proxy_url = os.getenv("BOT_PROXY")
+        # Create request configuration
         request = HTTPXRequest(
             connect_timeout=10.0,
             read_timeout=30.0,
             write_timeout=30.0,
             pool_timeout=5.0,
-            proxy=proxy_url,
+            proxy=None,
         )
 
+        # Create Telegram application
         application = (
             Application.builder()
             .token(BOT_TOKEN)
@@ -90,11 +99,17 @@ def main() -> None:
         logger.info("Registering command handlers...")
 
         application.add_handler(
-            CommandHandler("start", start.handle_start)
+            CommandHandler(
+                "start",
+                start.handle_start
+            )
         )
 
         application.add_handler(
-            CommandHandler("quiz", quiz.handle_quiz)
+            CommandHandler(
+                "quiz",
+                quiz.handle_quiz
+            )
         )
 
         application.add_handler(
@@ -105,42 +120,63 @@ def main() -> None:
         )
 
         application.add_handler(
-            CommandHandler("profile", profile.handle_profile)
+            CommandHandler(
+                "profile",
+                profile.handle_profile
+            )
         )
 
         application.add_handler(
-            CommandHandler("report", report.handle_report)
+            CommandHandler(
+                "report",
+                report.handle_report
+            )
         )
 
         application.add_handler(
-            CommandHandler("roadmap", roadmap.handle_roadmap)
+            CommandHandler(
+                "roadmap",
+                roadmap.handle_roadmap
+            )
         )
 
         application.add_handler(
-            CommandHandler("streak", streak.handle_streak)
+            CommandHandler(
+                "streak",
+                streak.handle_streak
+            )
         )
 
         application.add_handler(
-            CommandHandler("help", help_handler.handle_help)
+            CommandHandler(
+                "help",
+                help_handler.handle_help
+            )
         )
 
-        # Register message handler
+        # Register message handlers
         logger.info("Registering message handlers...")
 
         application.add_handler(
             MessageHandler(
                 filters.TEXT & ~filters.COMMAND,
-                quiz.handle_quiz_message
+                recommend_reply.handle_recommend_reply
+                )
             )
-        )
 
         logger.info("\n" + "=" * 50)
-        logger.info("RecommendIQ Bot Started Successfully")
-        logger.info(f"Version: {settings.version}")
-        logger.info(f"Environment: {settings.environment}")
+        logger.info(
+            "RecommendIQ Bot Started Successfully"
+        )
+        logger.info(
+            f"Version: {settings.version}"
+        )
+        logger.info(
+            f"Environment: {settings.environment}"
+        )
         logger.info("=" * 50 + "\n")
 
-        # START BOT
+        # Start bot polling
         application.run_polling(
             allowed_updates=Update.ALL_TYPES
         )
@@ -149,7 +185,9 @@ def main() -> None:
         logger.info("Bot stopped by user")
 
     except Exception as e:
-        logger.error(f"Fatal error starting bot: {e}")
+        logger.error(
+            f"Fatal error starting bot: {e}"
+        )
         raise
 
 

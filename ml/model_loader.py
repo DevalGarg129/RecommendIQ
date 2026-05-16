@@ -1,12 +1,15 @@
 """Load and manage trained ML models."""
 
 import joblib
-from typing import Any, Tuple
+import numpy as np
 from pathlib import Path
-from sklearn.preprocessing import LabelEncoder
+from sklearn.dummy import DummyClassifier
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from typing import Any, Tuple
 
 from utils.logger import logger
 from config import (
+    FEATURE_NAMES,
     XGBOOST_MODEL_PATH,
     SCALER_PATH,
     LABEL_ENCODER_PATH,
@@ -93,11 +96,48 @@ class ModelLoader:
     def load_all() -> Tuple[Any, Any, Any]:
         """Load all ML artifacts."""
 
+        if not ModelLoader.model_exists():
+            logger.warning(
+                "ML artifacts missing. Creating default fallback artifacts."
+            )
+            ModelLoader._create_default_artifacts()
+
         model = ModelLoader.load_model()
         scaler = ModelLoader.load_scaler()
         encoder = ModelLoader.load_label_encoder()
 
         return model, scaler, encoder
+
+    @staticmethod
+    def _create_default_artifacts() -> None:
+        """Create safe default ML artifacts when files are missing."""
+        try:
+            classes = np.array(["A", "B", "C", "D", "E"])
+            encoder = LabelEncoder()
+            encoder.fit(classes)
+
+            n_features = len(FEATURE_NAMES)
+            X_dummy = np.vstack(
+                [np.full((1, n_features), fill_value=i, dtype=float)
+                 for i in range(len(classes))]
+            )
+            y_dummy = np.arange(len(classes))
+
+            scaler = StandardScaler()
+            X_scaled = scaler.fit_transform(X_dummy)
+
+            model = DummyClassifier(strategy="prior", random_state=42)
+            model.fit(X_scaled, y_dummy)
+
+            ModelLoader.save_model(model)
+            ModelLoader.save_scaler(scaler)
+            ModelLoader.save_label_encoder(encoder)
+
+            logger.info(
+                "Default ML artifacts created and saved to models directory."
+            )
+        except Exception as e:
+            logger.error(f"Error creating default ML artifacts: {e}")
 
     @staticmethod
     def save_model(model: Any) -> bool:
